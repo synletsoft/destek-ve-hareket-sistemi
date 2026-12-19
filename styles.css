@@ -150,3 +150,33 @@ kbd { padding: 1px 5px; border: 1px solid #ccc; border-radius: 4px; background: 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+#scene {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.camera-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 1px solid #c8d5df;
+}
+.camera-steps button[data-camera-step] {
+  min-height: 44px;
+  padding: 4px;
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+  background: #eef4f8;
+  touch-action: manipulation;
+}
+.camera-steps button[data-camera-step]:is(:hover, :focus-visible) {
+  background: #dfeff5;
+}
+.camera-steps button[data-camera-step]:active {
+  background: #c1e2ed;
+}
+.top-menu { max-height: calc(100dvh - var(--header-height) - 30px); overflow-y: auto; overscroll-behavior: contain; }

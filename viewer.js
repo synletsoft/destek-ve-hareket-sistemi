@@ -1,40 +1,41 @@
 import * as THREE from "three";
+import { bindModelInput } from "./model-input.js?v=20261219";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const ASSET = "./kaynak/";
 const bone = (id, label, node, card, view = "front") => ({ id, label, node, card: `${ASSET}kartlar/${card}.png`, view, category: "bones" });
 const bones = [
-  bone("skull", "Kafatası", "Kafatası", "kafatası"),
-  bone("upper-jaw", "Üst çene kemiği", "ÜstÇene", "üst çene kemiği"),
-  bone("lower-jaw", "Alt çene kemiği", "Alt_Çene", "alt çene kemiği"),
-  bone("clavicle", "Köprücük kemiği", "Köprücük_Kemiği", "Köprücük Kemiği"),
-  bone("scapula", "Kürek kemiği", "Kürek_Kemiği", "Kürek Kemikleri", "back"),
-  bone("sternum", "Göğüs kemiği", "Göğüs", "Göğüs kemiği"),
-  bone("ribs", "Kaburga kemiği", "Kaburga", "Kaburga Kemiği"),
-  bone("spine", "Omurga", "Omurga", "Omurga", "back"),
-  bone("humerus", "Pazu kemiği", "Pazu", "Pazu Kemiği"),
-  bone("forearm", "Ön kol kemiği", "Ön_Kol", "Ön Kol Kemiği"),
-  bone("back-arm", "Arka kol kemiği", "Arka_Kol", "Arka Kol Kemiği"),
-  bone("hand", "El kemikleri", "El_Kemikleri", "El Kemikleri"),
-  bone("pelvis", "Kalça kemiği", "Kalça_", "Kalça Kemiği"),
-  bone("sacrum", "Kuyruk sokumu", "Kuyruk_Sokumu", "Kuyruk Sokumu", "back"),
-  bone("femur", "Uyluk kemiği", "Uyluk_Kemiği", "Uyluk Kemiği"),
-  bone("patella", "Diz kapağı", "Diz_Kapağı", "Diz Kapağı"),
-  bone("tibia", "Kaval kemiği", "Kaval_Kemiği", "Kaval Kemiği"),
-  bone("fibula", "Baldır kemiği", "Baldır_Kemiği", "Baldır Kemiği"),
-  bone("foot", "Ayak kemikleri", "Ayak_Kemikleri", "Ayak Kemikleri"),
+  bone("skull", "Kafatası", "Kafatası", "skull"),
+  bone("upper-jaw", "Üst çene kemiği", "ÜstÇene", "upper-jaw"),
+  bone("lower-jaw", "Alt çene kemiği", "Alt_Çene", "lower-jaw"),
+  bone("clavicle", "Köprücük kemiği", "Köprücük_Kemiği", "clavicle"),
+  bone("scapula", "Kürek kemiği", "Kürek_Kemiği", "scapula", "back"),
+  bone("sternum", "Göğüs kemiği", "Göğüs", "sternum"),
+  bone("ribs", "Kaburga kemiği", "Kaburga", "ribs"),
+  bone("spine", "Omurga", "Omurga", "spine", "back"),
+  bone("humerus", "Pazu kemiği", "Pazu", "humerus"),
+  bone("forearm", "Ön kol kemiği", "Ön_Kol", "forearm"),
+  bone("back-arm", "Arka kol kemiği", "Arka_Kol", "back-arm"),
+  bone("hand", "El kemikleri", "El_Kemikleri", "hand"),
+  bone("pelvis", "Kalça kemiği", "Kalça_", "pelvis"),
+  bone("sacrum", "Kuyruk sokumu", "Kuyruk_Sokumu", "sacrum", "back"),
+  bone("femur", "Uyluk kemiği", "Uyluk_Kemiği", "femur"),
+  bone("patella", "Diz kapağı", "Diz_Kapağı", "patella"),
+  bone("tibia", "Kaval kemiği", "Kaval_Kemiği", "tibia"),
+  bone("fibula", "Baldır kemiği", "Baldır_Kemiği", "fibula"),
+  bone("foot", "Ayak kemikleri", "Ayak_Kemikleri", "foot"),
 ];
 const special = [
-  { id: "joints", label: "Eklemler", node: "Eklemler", category: "joints", card: `${ASSET}kartlar/Eklemler.png` },
-  { id: "ligaments", label: "Eklem bağları", node: "Eklem_Bağları", category: "ligaments", card: `${ASSET}kartlar/Eklem Bağı.png` },
+  { id: "joints", label: "Eklemler", node: "Eklemler", category: "joints", card: `${ASSET}kartlar/joints.png` },
+  { id: "ligaments", label: "Eklem bağları", node: "Eklem_Bağları", category: "ligaments", card: `${ASSET}kartlar/ligaments.png` },
 ];
 const items = [...bones, ...special];
 const byId = new Map(items.map(item => [item.id, item]));
 const categories = [
-  { id: "bones", label: "Kemikler", image: " Kemiklerbt.png", activeImage: " Kemiklerbt2.png", count: bones.length },
+  { id: "bones", label: "Kemikler", image: "kemiklerbt.png", activeImage: "kemiklerbt2.png", count: bones.length },
   { id: "joints", label: "Eklemler", image: "eklemlerbt.png", activeImage: "eklemlerbt2.png", count: 1 },
-  { id: "ligaments", label: "Eklem bağları", image: "eklembağbt.png", activeImage: "eklembağbt2.png", count: 1 },
+  { id: "ligaments", label: "Eklem bağları", image: "eklembagbt.png", activeImage: "eklembagbt2.png", count: 1 },
 ];
 const directions = {
   front: new THREE.Vector3(-1, 0.04, 0).normalize(),
@@ -84,8 +85,6 @@ let selectedId = null;
 let labelsShown = false;
 let currentView = "front";
 let cameraTween = null;
-let dragging = null;
-const activePointers = new Set();
 let toastTimer = null;
 let renderNeeded = true;
 let highlightUntil = 0;
@@ -479,19 +478,11 @@ function animate(now) {
   }
 }
 
-canvas.addEventListener("pointerdown", event => {
-  activePointers.add(event.pointerId);
-  dragging = activePointers.size === 1 ? { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false } : null;
-  cameraTween = null;
-});
-canvas.addEventListener("pointermove", event => {
-  if (dragging && Math.hypot(event.clientX - dragging.x, event.clientY - dragging.y) > 7) dragging.moved = true;
-});
-canvas.addEventListener("pointercancel", event => { activePointers.delete(event.pointerId); dragging = null; });
-canvas.addEventListener("pointerup", event => {
-  activePointers.delete(event.pointerId);
-  if (!dragging || dragging.id !== event.pointerId || dragging.moved || Math.hypot(event.clientX - dragging.x, event.clientY - dragging.y) > 7 || !model) { dragging = null; return; }
-  dragging = null;
+controls.addEventListener("start", () => { cameraTween = null; });
+bindModelInput(canvas, controls, { pick: pickStructure, reset: resetViewer });
+
+function pickStructure(event) {
+  if (!model) return;
   const rect = canvas.getBoundingClientRect();
   const mouse = new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
   const ray = new THREE.Raycaster();
@@ -499,7 +490,7 @@ canvas.addEventListener("pointerup", event => {
   const hits = ray.intersectObject(model, true).filter(result => result.object.visible && objectIds.has(result.object));
   const hit = hits[0];
   if (hit) selectItem(objectIds.get(hit.object));
-});
+}
 
 $("#helpButton").addEventListener("click", () => $("#helpDialog").showModal());
 $("#menuButton").addEventListener("click", () => setMenu($("#topMenu").classList.contains("hidden")));
@@ -508,7 +499,7 @@ $("#helpButton").addEventListener("click", () => setMenu(false));
 document.addEventListener("pointerdown", event => {
   if (!$("#topMenu").contains(event.target) && !$("#menuButton").contains(event.target)) setMenu(false);
   if (!$("#viewControls").contains(event.target) && !$("#viewButton").contains(event.target)) setViewMenu(false);
-});
+}, { capture: true });
 $("#soundButton").addEventListener("click", event => {
   soundEnabled = !soundEnabled;
   event.currentTarget.setAttribute("aria-pressed", String(soundEnabled));

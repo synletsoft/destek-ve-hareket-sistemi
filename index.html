@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#a9bad0" />
     <title>Destek ve Hareket Sistemi | 3B Anatomi</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=20261219" />
     <script type="importmap">
-      {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"}}
+      {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
     </script>
   </head>
   <body>
@@ -29,6 +29,14 @@
       <div class="top-menu hidden" id="topMenu" aria-label="Uygulama menüsü">
         <button id="menuHomeButton" type="button">Başlangıç görünümü</button>
         <button id="helpButton" type="button">Nasıl kullanılır?</button>
+        <div class="camera-steps" role="group" aria-label="Yakınlaştırma ve taşıma">
+          <button type="button" data-camera-step="0,0,1.25" aria-label="Uzaklaştır" title="Uzaklaştır">−</button>
+          <button type="button" data-camera-step="0,-1,0" aria-label="Yukarı taşı" title="Yukarı taşı">↑</button>
+          <button type="button" data-camera-step="0,0,0.8" aria-label="Yakınlaştır" title="Yakınlaştır">+</button>
+          <button type="button" data-camera-step="-1,0,0" aria-label="Sola taşı" title="Sola taşı">←</button>
+          <button type="button" data-camera-step="0,1,0" aria-label="Aşağı taşı" title="Aşağı taşı">↓</button>
+          <button type="button" data-camera-step="1,0,0" aria-label="Sağa taşı" title="Sağa taşı">→</button>
+        </div>
       </div>
 
       <aside class="sidebar" aria-label="Model katmanları">
@@ -81,14 +89,15 @@
           <li>Bir katmanı açtığınızda bilgi kartı gelir. Modelde bir kemiğe dokunarak o kemiğin kartına geçin.</li>
           <li>Açık bir katmanın düğmesi, başka bir karttayken kendi kartına döner. Aynı düğmeye yeniden dokununca katman kapanır.</li>
           <li>Fareyle ya da tek parmakla sürükleyerek modeli döndürün.</li>
-          <li>Tekerlek veya iki parmakla yakınlaştırın. Sağ tıkla modeli taşıyın.</li>
-          <li>Alttaki Görünüm düğmesinden ön, arka ve yan açılara geçin. <kbd>R</kbd> ile başlangıca dönün.</li>
+          <li>Tekerlekle veya iki parmağınızı açıp kapatarak yakınlaştırın. İki parmakla ya da sağ tuşla sürükleyerek modeli taşıyın.</li>
+          <li>Tek dokunuşlu ekranlarda sağ üst menüdeki +, − ve okları kullanın.</li>
+          <li>Alttaki Görünüm düğmesinden ön, arka ve yan açılara geçin. Başlangıca dönmek için çift tıklayın, çift dokunun veya <kbd>R</kbd> tuşuna basın.</li>
           <li>Sol ve sağ ok tuşlarıyla kemik kartları arasında, <kbd>1</kbd>–<kbd>4</kbd> ile kamera açıları arasında geçiş yapın.</li>
         </ul>
         <button class="dialog-done" id="helpDoneButton" type="button">Keşfetmeye başla</button>
       </dialog>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </main>
-    <script type="module" src="./viewer.js"></script>
+    <script type="module" src="./viewer.js?v=20261219"></script>
   </body>
 </html>
